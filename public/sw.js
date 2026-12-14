@@ -1,7 +1,8 @@
-const CACHE_NAME = 'been-together-v1'
+const CACHE_NAME = 'been-together-v2'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
+  '/apple-touch-icon.png',
   '/icon-192x192.png',
   '/icon-512x512.png',
 ]
