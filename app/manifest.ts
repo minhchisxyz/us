@@ -31,5 +31,21 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'maskable',
       },
     ],
+    screenshots: [
+      {
+        src: '/desktop_background.jpg',
+        sizes: '2880x1800',
+        type: 'image/jpeg',
+        form_factor: 'wide',
+        label: 'Been Together on desktop',
+      },
+      {
+        src: '/mobile_background.jpg',
+        sizes: '1672x3624',
+        type: 'image/jpeg',
+        form_factor: 'narrow',
+        label: 'Been Together on mobile',
+      },
+    ],
   }
 }
