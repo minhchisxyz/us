@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
 import PwaRegister from "@/components/pwa-register";
 import { getTotalDays } from "@/lib/date-service";
 
@@ -61,7 +60,6 @@ export default function RootLayout({
       >
         {children}
         <PwaRegister />
-        <Analytics />
       </body>
     </html>
   );

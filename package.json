@@ -14,7 +14,6 @@
     "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
-    "@vercel/analytics": "^1.6.1",
     "@vinext/cloudflare": "^1.5.1",
     "next": "16.5.1",
     "react": "^19.3.1",
