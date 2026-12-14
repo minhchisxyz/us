@@ -4,34 +4,41 @@ const H_MS = 60 * M_MS
 const DAY_MS = 24 * H_MS
 
 // Asia/Ho_Chi_Minh is permanently UTC+07:00 (no DST)
+export const HCM_TIMEZONE = 'Asia/Ho_Chi_Minh'
 const HCM_OFFSET_MS = 7 * H_MS
 
-const START_DATE = new Date('2023-08-30T20:30:00+07:00')
+export const START_DATE = new Date('2023-08-30T20:30:00+07:00')
 
-export function getTotalDays(now: Date = new Date()) {
-  return Math.floor((now.getTime() - START_DATE.getTime()) / DAY_MS)
+export function getTotalDays(
+  now: Date = new Date(),
+  start: Date = START_DATE,
+) {
+  return Math.floor(Math.max(0, now.getTime() - start.getTime()) / DAY_MS)
 }
 
 function toHcmShiftedDate(date: Date) {
   return new Date(date.getTime() + HCM_OFFSET_MS)
 }
 
-function ceilMonthHcmMs(hcmDate: Date) {
-  return (
-    Date.UTC(
-      hcmDate.getUTCFullYear(),
-      hcmDate.getUTCMonth() + 1,
-      1,
-      0,
-      0,
-      0,
-      0,
-    ) - 1
-  )
+function getDaysInMonthUtc(year: number, month: number) {
+  return new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
 }
 
-function floorMonthHcmMs(hcmDate: Date) {
-  return Date.UTC(hcmDate.getUTCFullYear(), hcmDate.getUTCMonth(), 1, 0, 0, 0, 0)
+function addMonthsHcmMs(hcmStart: Date, monthsToAdd: number) {
+  const rawMonth = hcmStart.getUTCMonth() + monthsToAdd
+  const year = hcmStart.getUTCFullYear() + Math.floor(rawMonth / 12)
+  const month = ((rawMonth % 12) + 12) % 12
+  const day = Math.min(hcmStart.getUTCDate(), getDaysInMonthUtc(year, month))
+
+  return Date.UTC(
+    year,
+    month,
+    day,
+    hcmStart.getUTCHours(),
+    hcmStart.getUTCMinutes(),
+    hcmStart.getUTCSeconds(),
+    hcmStart.getUTCMilliseconds(),
+  )
 }
 
 function splitDuration(ms: number) {
@@ -56,45 +63,22 @@ export function getTimeDifference(
   const startMs = hcmStart.getTime()
 
   if (nowMs <= startMs) {
-    return [0, 0, 0, 0, 0, 0]
+    return [0, 0, 0, 0, 0, 0] as const
   }
-
-  if (
-    hcmNow.getUTCFullYear() === hcmStart.getUTCFullYear() &&
-    hcmNow.getUTCMonth() === hcmStart.getUTCMonth()
-  ) {
-    const [days, hours, minutes, seconds] = splitDuration(nowMs - startMs)
-    return [0, 0, days, hours, minutes, seconds]
-  }
-
-  const aMs = ceilMonthHcmMs(hcmStart)
-  const bMs = floorMonthHcmMs(hcmNow)
 
   let totalMonths =
     (hcmNow.getUTCFullYear() - hcmStart.getUTCFullYear()) * 12 +
-    (hcmNow.getUTCMonth() - (hcmStart.getUTCMonth() + 1))
+    (hcmNow.getUTCMonth() - hcmStart.getUTCMonth())
 
-  const startRemainder = aMs - startMs
-  let diffMs: number
-
-  if (hcmNow.getUTCDate() >= hcmStart.getUTCDate()) {
-    totalMonths += 1
-    const startDateInCurrentMonthMs = Date.UTC(
-      hcmNow.getUTCFullYear(),
-      hcmNow.getUTCMonth(),
-      hcmStart.getUTCDate(),
-      0,
-      0,
-      0,
-      0,
-    )
-    diffMs = startRemainder + (nowMs - startDateInCurrentMonthMs)
-  } else {
-    diffMs = startRemainder + (nowMs - bMs)
+  let anchorMs = addMonthsHcmMs(hcmStart, totalMonths)
+  if (anchorMs > nowMs) {
+    totalMonths -= 1
+    anchorMs = addMonthsHcmMs(hcmStart, totalMonths)
   }
 
   const years = Math.floor(totalMonths / 12)
   const months = totalMonths % 12
-  const [days, hours, minutes, seconds] = splitDuration(diffMs)
-  return [years, months, days, hours, minutes, seconds]
+  const [days, hours, minutes, seconds] = splitDuration(nowMs - anchorMs)
+
+  return [years, months, days, hours, minutes, seconds] as const
 }
